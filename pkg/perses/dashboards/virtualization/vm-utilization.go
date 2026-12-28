@@ -20,6 +20,8 @@ func BuildVMUtilization(project string, datasource string) (dashboard.Builder, e
 		dashboard.Name("Virtualization / Virtual Machines Utilization"),
 
 		VMClusterVariable(datasource),
+		OSACTenantVariable(datasource),
+		OSACProjectVariable(datasource),
 		VMNamespaceVariable(datasource),
 		VMNameVariable(datasource),
 		VMStatusVariableStatic(),

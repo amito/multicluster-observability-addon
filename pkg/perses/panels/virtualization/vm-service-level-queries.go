@@ -16,25 +16,25 @@ const serviceLevelTotalSamplesExpr = `sum by (cluster, name , namespace)(
     sum_over_time(
     (kubevirt_vm_info{cluster=~"$cluster", name=~"$name", namespace=~"$namespace"} > bool 0) 
     [24h:5m]
-    ))` + serviceLevelStatusFilter
+    ))` + serviceLevelStatusFilter + osacTenantJoin
 
 const serviceLevelRunningSamplesExpr = `sum by (cluster, name , namespace)(
     sum_over_time(
     (kubevirt_vm_info{cluster=~"$cluster", name=~"$name", namespace=~"$namespace", status_group=~"running"} > bool 0) 
     [24h:5m]
-    ))` + serviceLevelStatusFilter
+    ))` + serviceLevelStatusFilter + osacTenantJoin
 
 const serviceLevelPlannedDowntimeSamplesExpr = `sum by (cluster, name , namespace)(
     sum_over_time(
     (kubevirt_vm_info{cluster=~"$cluster", name=~"$name", namespace=~"$namespace", status_group=~"starting|migrating|non_running"} > bool 0) 
     [24h:5m]
-    ))` + serviceLevelStatusFilter
+    ))` + serviceLevelStatusFilter + osacTenantJoin
 
 const serviceLevelUnplannedDowntimeSamplesExpr = `sum by (cluster, name , namespace)(
     sum_over_time(
     (kubevirt_vm_info{cluster=~"$cluster", name=~"$name", namespace=~"$namespace", status_group=~"error"} > bool 0) 
     [24h:5m]
-    ))` + serviceLevelStatusFilter
+    ))` + serviceLevelStatusFilter + osacTenantJoin
 
 const serviceLevelUptimePercentQuery = `sum(` + serviceLevelRunningSamplesExpr + `)/ 
 sum(` + serviceLevelTotalSamplesExpr + `) or vector(0)`
@@ -90,7 +90,7 @@ const (
 )
 
 const serviceLevelTableVMInfoQuery = `label_replace(label_replace(label_replace(label_replace(label_replace(
-  sum by (cluster, namespace, name, status_group)(kubevirt_vm_info{cluster=~"$cluster", name=~"$name", namespace=~"$namespace"})` + serviceLevelStatusFilter + `,
+  sum by (cluster, namespace, name, status_group)(kubevirt_vm_info{cluster=~"$cluster", name=~"$name", namespace=~"$namespace"})` + serviceLevelStatusFilter + osacTenantJoin + `,
   "status_group","Running","status_group","running"),
   "status_group","Stopped","status_group","non_running"),
   "status_group","Starting","status_group","starting"),
@@ -98,32 +98,32 @@ const serviceLevelTableVMInfoQuery = `label_replace(label_replace(label_replace(
   "status_group","Error","status_group","error")`
 
 const serviceLevelTablePlannedDowntimeHoursQuery = `(` + tablePlannedSamples + ` * 300
-) / 3600` + serviceLevelStatusFilter
+) / 3600` + serviceLevelStatusFilter + osacTenantJoin
 
 const serviceLevelTablePlannedDowntimePercentQuery = `(
   (` + tablePlannedSamples + ` * 300)
   /
   (` + tableTotalSamples + ` * 300)
-)` + serviceLevelStatusFilter
+)` + serviceLevelStatusFilter + osacTenantJoin
 
 const serviceLevelTableUnplannedDowntimeHoursQuery = `(` + tableUnplannedSamples + ` * 300
-) / 3600` + serviceLevelStatusFilter
+) / 3600` + serviceLevelStatusFilter + osacTenantJoin
 
 const serviceLevelTableUnplannedDowntimePercentQuery = `(
   (` + tableUnplannedSamples + ` * 300)
   /
   (` + tableTotalSamples + ` * 300)
-)` + serviceLevelStatusFilter
+)` + serviceLevelStatusFilter + osacTenantJoin
 
-const serviceLevelTableCreateDateQuery = `sum by (cluster, namespace, name)((kubevirt_vm_create_date_timestamp_seconds{cluster=~"$cluster", name=~"$name", namespace=~"$namespace"}>0)*1000)` + serviceLevelStatusFilter
+const serviceLevelTableCreateDateQuery = `sum by (cluster, namespace, name)((kubevirt_vm_create_date_timestamp_seconds{cluster=~"$cluster", name=~"$name", namespace=~"$namespace"}>0)*1000)` + serviceLevelStatusFilter + osacTenantJoin
 
 const serviceLevelTableUptimeHoursQuery = `(` + tableRunningSamples + ` * 300
-) / 3600` + serviceLevelStatusFilter
+) / 3600` + serviceLevelStatusFilter + osacTenantJoin
 
 const serviceLevelTableUptimePercentQuery = `(
   (` + tableRunningSamples + ` * 300)
   /
   (` + tableTotalSamples + ` * 300)
-)` + serviceLevelStatusFilter
+)` + serviceLevelStatusFilter + osacTenantJoin
 
-const serviceLevelTableErrorStatusQuery = `sum by (cluster, namespace, name, status)(kubevirt_vm_info{cluster=~"$cluster", name=~"$name", namespace=~"$namespace", status_group="error"})` + serviceLevelStatusFilter
+const serviceLevelTableErrorStatusQuery = `sum by (cluster, namespace, name, status)(kubevirt_vm_info{cluster=~"$cluster", name=~"$name", namespace=~"$namespace", status_group="error"})` + serviceLevelStatusFilter + osacTenantJoin

@@ -207,7 +207,7 @@ func TestBuildVMOverestimation(t *testing.T) {
 	assert.Equal(t, "ACM Right-Sizing OpenShift Virtualization VM Overestimation", spec.Display.Name)
 
 	t.Run("has expected variables", func(t *testing.T) {
-		require.Len(t, spec.Variables, 6, "expected cluster, cpu_profile, memory_profile, days, namespace, vm")
+		require.Len(t, spec.Variables, 8, "expected cluster, cpu_profile, memory_profile, days, namespace, vm, osac_tenant, osac_project")
 		varNames := extractVarNames(spec.Variables)
 		assert.Contains(t, varNames, "cluster")
 		assert.Contains(t, varNames, "cpu_profile")
@@ -265,7 +265,7 @@ func TestBuildVMUnderestimation(t *testing.T) {
 	assert.Equal(t, "ACM Right-Sizing OpenShift Virtualization VM Underestimation", spec.Display.Name)
 
 	t.Run("has expected variables", func(t *testing.T) {
-		require.Len(t, spec.Variables, 6, "expected cluster, cpu_profile, memory_profile, days, namespace, vm")
+		require.Len(t, spec.Variables, 8, "expected cluster, cpu_profile, memory_profile, days, namespace, vm, osac_tenant, osac_project")
 		varNames := extractVarNames(spec.Variables)
 		assert.Contains(t, varNames, "cluster")
 		assert.Contains(t, varNames, "cpu_profile")

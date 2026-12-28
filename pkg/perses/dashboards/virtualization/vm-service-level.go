@@ -32,6 +32,8 @@ func BuildVMServiceLevel(project string, datasource string) (dashboard.Builder, 
 		dashboard.Name("Virtualization / Virtual Machines Service Level"),
 
 		VMClusterVariableMulti(datasource),
+		OSACTenantVariable(datasource),
+		OSACProjectVariable(datasource),
 		VMNamespaceVariable(datasource),
 		VMNameVariable(datasource),
 		VMStatusVariableStaticSingleSelect(),

@@ -83,23 +83,23 @@ const vmByTimeInStatusStatusJoin = `
 
 const vmByTimeInStatusTotalAllocatedCPUStatQuery = `sum (
 max by (cluster, namespace, name)(` + allocatedCPUMultiVMExpr + `)
-` + vmByTimeInStatusStatusJoin + `
+` + vmByTimeInStatusStatusJoin + osacTenantJoin + `
 ) or vector(0)`
 
 const vmByTimeInStatusTotalAllocatedMemoryStatQuery = `sum(
 max by (cluster, namespace, name, status)(
   max by (cluster, namespace, name)(` + allocatedMemoryMultiVMExpr + `)
-` + vmByTimeInStatusStatusJoin + `
+` + vmByTimeInStatusStatusJoin + osacTenantJoin + `
 )) or vector(0)`
 
 const vmByTimeInStatusTotalAllocatedDiskStatQuery = `sum (
   sum by (cluster, namespace, name)(kubevirt_vm_disk_allocated_size_bytes{cluster=~"$cluster", name=~"$name", namespace=~"$namespace"})
-` + vmByTimeInStatusStatusJoin + `
+` + vmByTimeInStatusStatusJoin + osacTenantJoin + `
 ) or vector(0)`
 
 const vmByTimeInStatusTableDiskQuery = `sum by (cluster, namespace, name, status)(
   sum by (cluster, namespace, name)(kubevirt_vm_disk_allocated_size_bytes{cluster=~"$cluster", name=~"$name", namespace=~"$namespace"})
-` + vmByTimeInStatusStatusJoin + `
+` + vmByTimeInStatusStatusJoin + osacTenantJoin + `
 )`
 
 const vmByTimeInStatusTableTimeInStatusQuery = `(
@@ -162,20 +162,20 @@ const vmByTimeInStatusTableTimeInStatusQuery = `(
 
 const vmByTimeInStatusTableTimeSinceLastMigrationQuery = `sum by (cluster, namespace, name, status)(
   (time() - (kubevirt_vmi_migration_end_time_seconds{cluster=~"$cluster", name=~"$name", namespace=~"$namespace"} > 0))
-` + vmByTimeInStatusStatusJoin + `
+` + vmByTimeInStatusStatusJoin + osacTenantJoin + `
 )`
 
 const vmByTimeInStatusTableMigrationEndMsQuery = `sum by (cluster, namespace, name, status)(
   ((kubevirt_vmi_migration_end_time_seconds{cluster=~"$cluster", name=~"$name", namespace=~"$namespace"} > 0)*1000)
-` + vmByTimeInStatusStatusJoin + `
+` + vmByTimeInStatusStatusJoin + osacTenantJoin + `
 )`
 
 const vmByTimeInStatusTableMemoryQuery = `max by (cluster, namespace, name, status)(
   max by (cluster, namespace, name)(` + allocatedMemoryMultiVMExpr + `)
-` + vmByTimeInStatusStatusJoin + `
+` + vmByTimeInStatusStatusJoin + osacTenantJoin + `
 )`
 
 const vmByTimeInStatusTableCPUQuery = `max by (cluster, namespace, name, status)(
   max by (cluster, namespace, name)(` + allocatedCPUMultiVMExpr + `)
-` + vmByTimeInStatusStatusJoin + `
+` + vmByTimeInStatusStatusJoin + osacTenantJoin + `
 )`

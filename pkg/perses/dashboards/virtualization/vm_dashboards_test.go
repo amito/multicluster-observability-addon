@@ -163,7 +163,7 @@ func TestBuildTopConsumers(t *testing.T) {
 
 	// 3 visible variables (cluster, namespace, topn) + 7 hidden topN
 	// variables (one per resource category).
-	assert.Len(t, spec.Variables, 10, "expected 10 variables (3 visible + 7 hidden)")
+	assert.Len(t, spec.Variables, 12, "expected 12 variables (5 visible + 7 hidden)")
 
 	// Verify all 7 hidden topN variables exist by name.
 	hiddenVarNames := map[string]bool{}

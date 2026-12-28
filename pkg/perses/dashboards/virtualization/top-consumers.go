@@ -98,6 +98,8 @@ func BuildTopConsumers(project string, datasource string) (dashboard.Builder, er
 		dashboard.Name("Virtualization / Top Consumers"),
 
 		VMClusterVariable(datasource),
+		OSACTenantVariable(datasource),
+		OSACProjectVariable(datasource),
 		VMNamespaceVariable(datasource),
 		AddStaticListVariable("topn", "Top N", "Number of top consumers to display",
 			[]StaticListValue{

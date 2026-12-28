@@ -19,38 +19,38 @@ const clusterNSMatchers = `cluster=~"$cluster", namespace=~"$namespace"`
 // into a metric selector so only the VMs chosen by the hidden variable
 // are returned.
 func topnNameFilter(varName string) string {
-	return `, name=~"$` + varName + `"`
+	return `, name=~"$` + varName + `"` + osacTenantJoin + ``
 }
 
 // cpuMetric returns the kubevirt_vmi_cpu_usage_seconds_total selector
 // with optional extra matchers appended inside the braces.
 func cpuMetric(extra string) string {
-	return `sum by (cluster,namespace,name)(rate(kubevirt_vmi_cpu_usage_seconds_total{` + clusterNSMatchers + extra + `}[10m]))`
+	return `sum by (cluster,namespace,name)(rate(kubevirt_vmi_cpu_usage_seconds_total{` + clusterNSMatchers + extra + `}[10m]))` + osacTenantJoin + ``
 }
 
 func networkMetric(extra string) string {
-	return `sum by (cluster,namespace,name)(rate(kubevirt_vmi_network_receive_bytes_total{` + clusterNSMatchers + extra + `}[10m])) + sum by (cluster,namespace,name)(rate(kubevirt_vmi_network_transmit_bytes_total{` + clusterNSMatchers + extra + `}[10m]))`
+	return `sum by (cluster,namespace,name)(rate(kubevirt_vmi_network_receive_bytes_total{` + clusterNSMatchers + extra + `}[10m])) + sum by (cluster,namespace,name)(rate(kubevirt_vmi_network_transmit_bytes_total{` + clusterNSMatchers + extra + `}[10m]))` + osacTenantJoin + ``
 }
 
 func storageTrafficMetric(extra string) string {
-	return `sum by (cluster,namespace,name)(rate(kubevirt_vmi_storage_read_traffic_bytes_total{` + clusterNSMatchers + extra + `}[10m])) + sum by (cluster,namespace,name)(rate(kubevirt_vmi_storage_write_traffic_bytes_total{` + clusterNSMatchers + extra + `}[10m]))`
+	return `sum by (cluster,namespace,name)(rate(kubevirt_vmi_storage_read_traffic_bytes_total{` + clusterNSMatchers + extra + `}[10m])) + sum by (cluster,namespace,name)(rate(kubevirt_vmi_storage_write_traffic_bytes_total{` + clusterNSMatchers + extra + `}[10m]))` + osacTenantJoin + ``
 }
 
 func storageIOPSMetric(extra string) string {
-	return `sum by (cluster,namespace,name)(rate(kubevirt_vmi_storage_iops_read_total{` + clusterNSMatchers + extra + `}[10m])) + sum by (cluster,namespace,name)(rate(kubevirt_vmi_storage_iops_write_total{` + clusterNSMatchers + extra + `}[10m]))`
+	return `sum by (cluster,namespace,name)(rate(kubevirt_vmi_storage_iops_read_total{` + clusterNSMatchers + extra + `}[10m])) + sum by (cluster,namespace,name)(rate(kubevirt_vmi_storage_iops_write_total{` + clusterNSMatchers + extra + `}[10m]))` + osacTenantJoin + ``
 }
 
 func vcpuWaitMetric(extra string) string {
-	return `sum by (cluster,namespace,name)(rate(kubevirt_vmi_vcpu_wait_seconds_total{` + clusterNSMatchers + extra + `}[10m]))`
+	return `sum by (cluster,namespace,name)(rate(kubevirt_vmi_vcpu_wait_seconds_total{` + clusterNSMatchers + extra + `}[10m]))` + osacTenantJoin + ``
 }
 
 func memorySwapMetric(extra string) string {
-	return `sum by (cluster,namespace,name)(avg_over_time(kubevirt_vmi_memory_swap_in_traffic_bytes{` + clusterNSMatchers + extra + `}[10m])) + sum by (cluster,namespace,name)(avg_over_time(kubevirt_vmi_memory_swap_out_traffic_bytes{` + clusterNSMatchers + extra + `}[10m]))`
+	return `sum by (cluster,namespace,name)(avg_over_time(kubevirt_vmi_memory_swap_in_traffic_bytes{` + clusterNSMatchers + extra + `}[10m])) + sum by (cluster,namespace,name)(avg_over_time(kubevirt_vmi_memory_swap_out_traffic_bytes{` + clusterNSMatchers + extra + `}[10m]))` + osacTenantJoin + ``
 }
 
 // memoryUsageMetric uses memory_used_bytes (MCO allowlisted, no guest agent).
 func memoryUsageMetric(extra string) string {
-	return `avg by (cluster,namespace,name)(avg_over_time(kubevirt_vmi_memory_used_bytes{` + clusterNSMatchers + extra + `}[10m]))`
+	return `avg by (cluster,namespace,name)(avg_over_time(kubevirt_vmi_memory_used_bytes{` + clusterNSMatchers + extra + `}[10m]))` + osacTenantJoin + ``
 }
 
 // Instant-vector metric helpers for hidden-variable ranking queries.
@@ -65,31 +65,31 @@ func memoryUsageMetric(extra string) string {
 // These produce the same top-N VM ranking while remaining Thanos-safe.
 
 func cpuMetricInstant(extra string) string {
-	return `sum by (cluster,namespace,name)(kubevirt_vmi_cpu_usage_seconds_total{` + clusterNSMatchers + extra + `})`
+	return `sum by (cluster,namespace,name)(kubevirt_vmi_cpu_usage_seconds_total{` + clusterNSMatchers + extra + `})` + osacTenantJoin + ``
 }
 
 func networkMetricInstant(extra string) string {
-	return `sum by (cluster,namespace,name)(kubevirt_vmi_network_receive_bytes_total{` + clusterNSMatchers + extra + `}) + sum by (cluster,namespace,name)(kubevirt_vmi_network_transmit_bytes_total{` + clusterNSMatchers + extra + `})`
+	return `sum by (cluster,namespace,name)(kubevirt_vmi_network_receive_bytes_total{` + clusterNSMatchers + extra + `}) + sum by (cluster,namespace,name)(kubevirt_vmi_network_transmit_bytes_total{` + clusterNSMatchers + extra + `})` + osacTenantJoin + ``
 }
 
 func storageTrafficMetricInstant(extra string) string {
-	return `sum by (cluster,namespace,name)(kubevirt_vmi_storage_read_traffic_bytes_total{` + clusterNSMatchers + extra + `}) + sum by (cluster,namespace,name)(kubevirt_vmi_storage_write_traffic_bytes_total{` + clusterNSMatchers + extra + `})`
+	return `sum by (cluster,namespace,name)(kubevirt_vmi_storage_read_traffic_bytes_total{` + clusterNSMatchers + extra + `}) + sum by (cluster,namespace,name)(kubevirt_vmi_storage_write_traffic_bytes_total{` + clusterNSMatchers + extra + `})` + osacTenantJoin + ``
 }
 
 func storageIOPSMetricInstant(extra string) string {
-	return `sum by (cluster,namespace,name)(kubevirt_vmi_storage_iops_read_total{` + clusterNSMatchers + extra + `}) + sum by (cluster,namespace,name)(kubevirt_vmi_storage_iops_write_total{` + clusterNSMatchers + extra + `})`
+	return `sum by (cluster,namespace,name)(kubevirt_vmi_storage_iops_read_total{` + clusterNSMatchers + extra + `}) + sum by (cluster,namespace,name)(kubevirt_vmi_storage_iops_write_total{` + clusterNSMatchers + extra + `})` + osacTenantJoin + ``
 }
 
 func vcpuWaitMetricInstant(extra string) string {
-	return `sum by (cluster,namespace,name)(kubevirt_vmi_vcpu_wait_seconds_total{` + clusterNSMatchers + extra + `})`
+	return `sum by (cluster,namespace,name)(kubevirt_vmi_vcpu_wait_seconds_total{` + clusterNSMatchers + extra + `})` + osacTenantJoin + ``
 }
 
 func memorySwapMetricInstant(extra string) string {
-	return `max by (cluster,namespace,name)(kubevirt_vmi_memory_swap_in_traffic_bytes{` + clusterNSMatchers + extra + `}) + max by (cluster,namespace,name)(kubevirt_vmi_memory_swap_out_traffic_bytes{` + clusterNSMatchers + extra + `})`
+	return `max by (cluster,namespace,name)(kubevirt_vmi_memory_swap_in_traffic_bytes{` + clusterNSMatchers + extra + `}) + max by (cluster,namespace,name)(kubevirt_vmi_memory_swap_out_traffic_bytes{` + clusterNSMatchers + extra + `})` + osacTenantJoin + ``
 }
 
 func memoryUsageMetricInstant(extra string) string {
-	return `avg by (cluster,namespace,name)(kubevirt_vmi_memory_used_bytes{` + clusterNSMatchers + extra + `})`
+	return `avg by (cluster,namespace,name)(kubevirt_vmi_memory_used_bytes{` + clusterNSMatchers + extra + `})` + osacTenantJoin + ``
 }
 
 // --- Hidden-variable expressions ---

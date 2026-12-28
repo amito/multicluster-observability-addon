@@ -4,7 +4,7 @@ const statusFilterJoin = `+on(cluster,name,namespace) group_left()(0*(sum by(clu
 
 // OSAC tenancy: join the tenant/project labels from the OSAC owner-info
 // catalog onto any VM-level series. Same pattern as statusFilterJoin above.
-const osacTenantJoin = `+on(cluster, namespace, name) group_left(osac_tenant, osac_project)(0*sum by (cluster, namespace, name)(osac_vm_owner_info{osac_tenant=~"$osac_tenant", osac_project=~"$osac_project"}))`
+const osacTenantJoin = `+on(cluster, namespace, name) group_left(osac_tenant, osac_project)(0*sum by (cluster, namespace, name, osac_tenant, osac_project)(label_replace(osac_vm_owner_info{osac_tenant=~"$osac_tenant", osac_project=~"$osac_project"}, "namespace", "$1", "exported_namespace", "(.*)")))`
 
 const inventoryDimensionFilterJoin = `+on(cluster, namespace, name) group_left()(0*sum by (cluster, namespace, name)(kubevirt_vm_info{cluster=~"$cluster", name=~"$name", namespace=~"$namespace",flavor=~"$flavor",workload=~"$workload", instance_type=~"$instance_type", preference=~"$preference",guest_os_name=~"$guest_os_name" ,guest_os_version_id=~"$guest_os_version_id"} or kubevirt_vmi_info{cluster=~"$cluster", name=~"$name", namespace=~"$namespace",flavor=~"$flavor",workload=~"$workload", instance_type=~"$instance_type", preference=~"$preference",guest_os_name=~"$guest_os_name" ,guest_os_version_id=~"$guest_os_version_id"}))`
 

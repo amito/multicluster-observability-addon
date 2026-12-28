@@ -118,6 +118,36 @@ func BuildVMOverestimation(project string, datasource string, clusterLabelName s
 			),
 		),
 
+		dashboard.AddVariable("osac_tenant",
+			listVar.List(
+				labelValuesVar.PrometheusLabelValues("osac_tenant",
+					dashboards.AddVariableDatasource(datasource),
+					labelValuesVar.Matchers("osac_vm_owner_info"),
+				),
+				listVar.DisplayName("Tenant"),
+				listVar.DefaultValue("$__all"),
+				listVar.AllowAllValue(true),
+				listVar.AllowMultiple(true),
+			),
+		),
+
+		dashboard.AddVariable("osac_project",
+			listVar.List(
+				labelValuesVar.PrometheusLabelValues("osac_project",
+					dashboards.AddVariableDatasource(datasource),
+					labelValuesVar.Matchers(
+						promql.SetLabelMatchers(
+							"osac_vm_owner_info",
+							[]promql.LabelMatcher{{Name: "osac_tenant", Type: "=~", Value: "$osac_tenant"}},
+						)),
+				),
+				listVar.DisplayName("Project"),
+				listVar.DefaultValue("$__all"),
+				listVar.AllowAllValue(true),
+				listVar.AllowMultiple(true),
+			),
+		),
+
 		acmHelpers.AddCustomPanelGroup("",
 			[]acmHelpers.GridItem{{X: 17, Y: 0, W: 7, H: 2}},
 			panels.VMBackToMainDashboardPanel(datasource, project),
