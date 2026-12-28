@@ -146,6 +146,36 @@ func BuildVMOverview(project string, datasource string, clusterLabelName string)
 			),
 		),
 
+		dashboard.AddVariable("osac_tenant",
+			listVar.List(
+				labelValuesVar.PrometheusLabelValues("osac_tenant",
+					dashboards.AddVariableDatasource(datasource),
+					labelValuesVar.Matchers("osac_vm_owner_info"),
+				),
+				listVar.DisplayName("Tenant"),
+				listVar.DefaultValue("$__all"),
+				listVar.AllowAllValue(true),
+				listVar.AllowMultiple(true),
+			),
+		),
+
+		dashboard.AddVariable("osac_project",
+			listVar.List(
+				labelValuesVar.PrometheusLabelValues("osac_project",
+					dashboards.AddVariableDatasource(datasource),
+					labelValuesVar.Matchers(
+						promql.SetLabelMatchers(
+							"osac_vm_owner_info",
+							[]promql.LabelMatcher{{Name: "osac_tenant", Type: "=~", Value: "$osac_tenant"}},
+						)),
+				),
+				listVar.DisplayName("Project"),
+				listVar.DefaultValue("$__all"),
+				listVar.AllowAllValue(true),
+				listVar.AllowMultiple(true),
+			),
+		),
+
 		withVMOverviewStatsGroup(datasource),
 		withVMCPUOverestimationTableGroup(datasource, project),
 		withVMCPUUnderestimationTableGroup(datasource, project),

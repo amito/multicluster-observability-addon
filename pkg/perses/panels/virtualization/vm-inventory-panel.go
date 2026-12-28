@@ -18,6 +18,8 @@ func VMInventoryTable(datasourceName, project string) panelgroup.Option {
 					map[string]any{"name": "timestamp", "hide": true},
 					map[string]any{"name": "cluster", "header": "Cluster", "enableSorting": true},
 					map[string]any{"name": "namespace", "header": "Namespace", "enableSorting": true},
+					map[string]any{"name": "osac_tenant", "header": "Tenant", "enableSorting": true},
+					map[string]any{"name": "osac_project", "header": "Project", "enableSorting": true},
 					map[string]any{"name": "name", "header": "VM Name", "enableSorting": true},
 					map[string]any{"name": "status", "header": "Status", "enableSorting": true},
 					map[string]any{"name": "instance_type", "header": "Instance Type", "enableSorting": true},

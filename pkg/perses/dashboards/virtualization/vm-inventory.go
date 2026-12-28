@@ -20,6 +20,8 @@ func BuildVMInventory(project string, datasource string) (dashboard.Builder, err
 		dashboard.Name("Virtualization / Virtual Machines Inventory"),
 
 		VMClusterVariable(datasource),
+		OSACTenantVariable(datasource),
+		OSACProjectVariable(datasource),
 		VMNamespaceVariable(datasource),
 		VMNameVariable(datasource),
 		VMStatusVariableStatic(),

@@ -39,6 +39,49 @@ func VMClusterVariableMulti(datasource string) dashboard.Option {
 	)
 }
 
+// OSACTenantVariable lists the owning organizations from the OSAC owner-info
+// catalog. Selecting a tenant scopes the namespace and project variables.
+func OSACTenantVariable(datasource string) dashboard.Option {
+	return dashboard.AddVariable("osac_tenant",
+		listVar.List(
+			labelValuesVar.PrometheusLabelValues("osac_tenant",
+				dashboards.AddVariableDatasource(datasource),
+				labelValuesVar.Matchers("osac_vm_owner_info"),
+			),
+			listVar.DisplayName("Tenant"),
+			listVar.Description("Filter by the owning organization."),
+			listVar.AllowAllValue(true),
+			listVar.AllowMultiple(true),
+			listVar.CustomAllValue(".*"),
+			listVar.DefaultValues("$__all"),
+		),
+	)
+}
+
+// OSACProjectVariable lists the owning projects from the OSAC owner-info
+// catalog, scoped to the selected tenant.
+func OSACProjectVariable(datasource string) dashboard.Option {
+	return dashboard.AddVariable("osac_project",
+		listVar.List(
+			labelValuesVar.PrometheusLabelValues("osac_project",
+				dashboards.AddVariableDatasource(datasource),
+				labelValuesVar.Matchers(
+					promql.SetLabelMatchers(
+						"osac_vm_owner_info",
+						[]promql.LabelMatcher{{Name: "osac_tenant", Type: "=~", Value: "$osac_tenant"}},
+					),
+				),
+			),
+			listVar.DisplayName("Project"),
+			listVar.Description("Filter by the owning project."),
+			listVar.AllowAllValue(true),
+			listVar.AllowMultiple(true),
+			listVar.CustomAllValue(".*"),
+			listVar.DefaultValues("$__all"),
+		),
+	)
+}
+
 func VMNamespaceVariable(datasource string) dashboard.Option {
 	return dashboard.AddVariable("namespace",
 		listVar.List(

@@ -120,13 +120,15 @@ func TestBuildVMOverview(t *testing.T) {
 	assert.Equal(t, "ACM Right-Sizing OpenShift Virtualization", spec.Display.Name)
 
 	t.Run("has expected variables", func(t *testing.T) {
-		require.Len(t, spec.Variables, 5, "expected cluster, cpu_profile, memory_profile, days, namespace")
+		require.Len(t, spec.Variables, 7, "expected cluster, cpu_profile, memory_profile, days, namespace, osac_tenant, osac_project")
 		varNames := extractVarNames(spec.Variables)
 		assert.Contains(t, varNames, "cluster")
 		assert.Contains(t, varNames, "cpu_profile")
 		assert.Contains(t, varNames, "memory_profile")
 		assert.Contains(t, varNames, "days")
 		assert.Contains(t, varNames, "namespace")
+		assert.Contains(t, varNames, "osac_tenant")
+		assert.Contains(t, varNames, "osac_project")
 	})
 
 	t.Run("has expected panel groups", func(t *testing.T) {
